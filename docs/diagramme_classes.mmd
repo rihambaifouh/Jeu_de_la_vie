@@ -1,0 +1,145 @@
+classDiagram
+
+    class Jeu {
+        -grille : Grille
+        -generation : size_t
+        -stable : bool
+        -regle : unique_ptr~RegleEvolution~
+        +Jeu(grille : Grille, regle : unique_ptr~RegleEvolution~)
+        +initialiser() void
+        +evoluer() void
+        +estStable() bool const
+        +getGeneration() size_t const
+        +getGrille() Grille&
+        +getGrille() const Grille& const
+    }
+
+    class Grille {
+        -lignes : size_t
+        -colonnes : size_t
+        -modeVoisinage : ModeVoisinage
+        -cellules : vector~vector~Cellule~~
+        +Grille(lignes : size_t, colonnes : size_t, mode : ModeVoisinage)
+        +obtenirCellule(ligne : size_t, colonne : size_t) Cellule&
+        +obtenirCellule(ligne : size_t, colonne : size_t) const Cellule& const
+        +compterVoisinesVivantes(ligne : size_t, colonne : size_t) size_t const
+        +getNombreLignes() size_t const
+        +getNombreColonnes() size_t const
+        +getModeVoisinage() ModeVoisinage const
+        +estEgale(autre : const Grille&) bool const
+        +definirModeVoisinage(mode : ModeVoisinage) void
+    }
+
+    class ModeVoisinage {
+        <<enumeration>>
+        CLASSIQUE
+        TORIQUE
+    }
+
+    class Cellule {
+        -etat : unique_ptr~EtatCellule~
+        +Cellule()
+        +Cellule(autre : const Cellule&)
+        +operator=(autre : const Cellule&) Cellule&
+        +estVivante() bool const
+        +calculerEtatSuivant(regle : const RegleEvolution&, voisinesVivantes : size_t) unique_ptr~EtatCellule~ const
+        +definirEtat(etat : unique_ptr~EtatCellule~) void
+    }
+
+    class EtatCellule {
+        <<abstract>>
+        +virtual ~EtatCellule()
+        +virtual estVivante()* bool const
+        +virtual etatSuivant(regle : const RegleEvolution&, voisinesVivantes : size_t)* unique_ptr~EtatCellule~ const
+        +virtual clone()* unique_ptr~EtatCellule~ const
+    }
+
+    class Vivante {
+        +estVivante() bool const override
+        +etatSuivant(regle : const RegleEvolution&, voisinesVivantes : size_t) unique_ptr~EtatCellule~ const override
+        +clone() unique_ptr~EtatCellule~ const override
+    }
+
+    class Morte {
+        +estVivante() bool const override
+        +etatSuivant(regle : const RegleEvolution&, voisinesVivantes : size_t) unique_ptr~EtatCellule~ const override
+        +clone() unique_ptr~EtatCellule~ const override
+    }
+
+    class RegleEvolution {
+        <<abstract>>
+        +virtual ~RegleEvolution()
+        +virtual calculerEtatSuivant(estVivante : bool, voisinesVivantes : size_t)* bool const
+    }
+
+    class RegleConway {
+        +calculerEtatSuivant(estVivante : bool, voisinesVivantes : size_t) bool const override
+    }
+
+    class LecteurGrille {
+        +charger(chemin : const string&, mode : ModeVoisinage) Grille const
+    }
+
+    class EcrivainGrille {
+        +enregistrer(grille : const Grille&, chemin : const string&) void const
+    }
+
+    class Affichage {
+        <<abstract>>
+        +virtual ~Affichage()
+        +virtual executer(jeu : Jeu&)* void
+    }
+
+    class ModeConsole {
+        -nbIterations : size_t
+        -dossierSortie : string
+        +ModeConsole(nbIterations : size_t, dossierSortie : const string&)
+        +executer(jeu : Jeu&) void override
+    }
+
+    class InterfaceSFML {
+        -fenetre : RenderWindow
+        -tailleCellule : float
+        -delaiIteration : milliseconds
+        -nbIterations : size_t
+        +InterfaceSFML(nbIterations : size_t)
+        +executer(jeu : Jeu&) void override
+        +dessiner(grille : const Grille&) void
+        +gererEvenements() void
+        +mettreAJour(jeu : Jeu&) void
+        +definirDelaiIteration(delai : milliseconds) void
+    }
+
+    class TestUnitaire {
+        +verifierGrille(initiale : const Grille&, attendue : const Grille&, nbIterations : size_t) bool const
+    }
+
+    Jeu "1" *-- "1" Grille
+    Jeu "1" *-- "1" RegleEvolution
+
+    Grille "1" *-- "1..*" Cellule
+    Grille --> ModeVoisinage
+
+    Cellule "1" *-- "1" EtatCellule
+
+    EtatCellule <|-- Vivante
+    EtatCellule <|-- Morte
+
+    Cellule ..> RegleEvolution
+    EtatCellule ..> RegleEvolution
+
+    RegleEvolution <|-- RegleConway
+
+    LecteurGrille ..> Grille
+    LecteurGrille ..> ModeVoisinage
+    EcrivainGrille ..> Grille
+
+    Affichage <|-- ModeConsole
+    Affichage <|-- InterfaceSFML
+
+    Affichage ..> Jeu
+    ModeConsole ..> EcrivainGrille
+    InterfaceSFML ..> Grille
+
+    TestUnitaire ..> Jeu
+    TestUnitaire ..> Grille

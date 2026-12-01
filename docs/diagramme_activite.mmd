@@ -1,0 +1,37 @@
+flowchart TD
+
+    A((Début)) --> B["Lire les arguments"]
+    B --> B1{"Arguments valides ?"}
+    B1 -- non --> E["Afficher un message d'erreur"]
+    E --> Z((Fin))
+
+    B1 -- oui --> C{"Fichier valide ?"}
+    C -- non --> E
+    C -- oui --> D["LecteurGrille : charger la grille classique ou torique"]
+    D --> F["Créer RegleConway et Jeu"]
+    F --> G{"Mode d'exécution ?"}
+
+    %% MODE CONSOLE
+
+    G -- console --> C1["Créer le dossier nom_du_fichier_out"]
+    C1 --> C2["Enregistrer iteration_0"]
+    C2 --> C3{"Limite atteinte ou grille stable ?"}
+
+    C3 -- oui --> Z
+    C3 -- non --> C4["Jeu : evoluer()"]
+    C4 --> C5["Enregistrer iteration_t"]
+    C5 --> C3
+
+    %% MODE GRAPHIQUE
+
+    G -- graphique --> G1["Ouvrir la fenêtre SFML"]
+    G1 --> G3["Gérer les événements : fermeture, vitesse"]
+    G3 --> G7{"Fenêtre toujours ouverte ?"}
+
+    G7 -- non --> Z
+    G7 -- oui --> G4{"Délai écoulé, non stable et limite non atteinte ?"}
+
+    G4 -- oui --> G5["Jeu : evoluer()"]
+    G4 -- non --> G6["Dessiner la grille"]
+    G5 --> G6
+    G6 --> G3

@@ -1,0 +1,48 @@
+sequenceDiagram
+    autonumber
+
+    actor Utilisateur
+    participant Affichage
+    participant Jeu
+    participant Grille
+    participant Cellule
+    participant EtatCellule
+    participant RegleConway
+
+    Utilisateur->>Affichage: lancer le programme (fichier, mode CLASSIQUE ou TORIQUE)
+    Affichage->>Jeu: getGrille()
+    Jeu-->>Affichage: grille
+    Affichage->>Grille: definirModeVoisinage(mode)
+
+    Affichage->>Jeu: evoluer()
+    Jeu->>Jeu: grilleSuivante = grille
+
+    loop Pour chaque cellule (i, j)
+        Jeu->>Grille: compterVoisinesVivantes(i, j)
+        alt modeVoisinage == TORIQUE
+            Grille->>Grille: les bords opposés sont voisins
+        else modeVoisinage == CLASSIQUE
+            Grille->>Grille: les cases hors de la grille sont ignorées
+        end
+        Grille-->>Jeu: voisinesVivantes
+
+        Jeu->>Grille: obtenirCellule(i, j)
+        Grille-->>Jeu: cellule
+
+        Jeu->>Cellule: calculerEtatSuivant(regle, voisinesVivantes)
+        Cellule->>EtatCellule: etatSuivant(regle, voisinesVivantes)
+        EtatCellule->>RegleConway: calculerEtatSuivant(estVivante, voisinesVivantes)
+        RegleConway-->>EtatCellule: bool
+        EtatCellule-->>Cellule: nouvel EtatCellule
+        Cellule-->>Jeu: nouvel EtatCellule
+
+        Jeu->>Jeu: grilleSuivante.obtenirCellule(i, j).definirEtat(nouvelEtat)
+    end
+
+    Jeu->>Grille: estEgale(grilleSuivante)
+    Grille-->>Jeu: bool
+    Jeu->>Jeu: stable = résultat
+    Jeu->>Jeu: grille = grilleSuivante
+    Jeu->>Jeu: generation++
+
+    Jeu-->>Affichage: fin de evoluer()

@@ -6,7 +6,8 @@
 #include "composants/Grille.h"
 #include "composants/regles/RegleEvolution.h"
 
-class Jeu {
+class Jeu
+{
 private:
     Grille grille;
     std::size_t generation;
@@ -22,8 +23,8 @@ public:
     bool estStable() const;
     std::size_t getGeneration() const;
 
-    Grille& getGrille();
-    const Grille& getGrille() const;
+    Grille &getGrille();
+    const Grille &getGrille() const;
 };
 
 #endif

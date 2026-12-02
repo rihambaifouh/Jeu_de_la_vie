@@ -4,21 +4,26 @@ Jeu::Jeu(Grille grille, std::unique_ptr<RegleEvolution> regle)
     : grille(grille),
       generation(0),
       stable(false),
-      regle(std::move(regle)) {
+      regle(std::move(regle))
+{
 }
 
-void Jeu::initialiser() {
+void Jeu::initialiser()
+{
     generation = 0;
     stable = false;
 }
 
-void Jeu::evoluer() {
+void Jeu::evoluer()
+{
     Grille grilleSuivante = grille;
 
-    for (std::size_t i = 0; i < grille.getNombreLignes(); ++i) {
-        for (std::size_t j = 0; j < grille.getNombreColonnes(); ++j) {
+    for (std::size_t i = 0; i < grille.getNombreLignes(); ++i)
+    {
+        for (std::size_t j = 0; j < grille.getNombreColonnes(); ++j)
+        {
             std::size_t voisinesVivantes = grille.compterVoisinesVivantes(i, j);
-            const Cellule& cellule = grille.obtenirCellule(i, j);
+            const Cellule &cellule = grille.obtenirCellule(i, j);
 
             std::unique_ptr<EtatCellule> nouvelEtat =
                 cellule.calculerEtatSuivant(*regle, voisinesVivantes);
@@ -32,18 +37,22 @@ void Jeu::evoluer() {
     ++generation;
 }
 
-bool Jeu::estStable() const {
+bool Jeu::estStable() const
+{
     return stable;
 }
 
-std::size_t Jeu::getGeneration() const {
+std::size_t Jeu::getGeneration() const
+{
     return generation;
 }
 
-Grille& Jeu::getGrille() {
+Grille &Jeu::getGrille()
+{
     return grille;
 }
 
-const Grille& Jeu::getGrille() const {
+const Grille &Jeu::getGrille() const
+{
     return grille;
 }

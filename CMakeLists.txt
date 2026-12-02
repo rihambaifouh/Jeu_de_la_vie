@@ -1,0 +1,35 @@
+cmake_minimum_required(VERSION 3.16)
+project(JeuDeLaVie LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+find_package(SFML 2.5 COMPONENTS graphics window system REQUIRED)
+
+# Logique du jeu + services (sans affichage)
+add_library(jeu_coeur
+    src/composants/regles/RegleConway.cpp
+    src/composants/etats/Vivante.cpp
+    src/composants/etats/Morte.cpp
+    src/composants/Cellule.cpp
+    src/composants/Grille.cpp
+    src/composants/Jeu.cpp
+    src/services/LecteurGrille.cpp
+    src/services/EcrivainGrille.cpp
+)
+target_include_directories(jeu_coeur PUBLIC src)
+
+# Programme principal (console + SFML)
+add_executable(jeu_de_la_vie
+    src/main.cpp
+    src/ihm/ModeConsole.cpp
+    src/ihm/InterfaceSFML.cpp
+)
+target_link_libraries(jeu_de_la_vie PRIVATE jeu_coeur sfml-graphics sfml-window sfml-system)
+
+# Tests unitaires
+add_executable(tests_unitaires tests/TestUnitaire.cpp)
+target_link_libraries(tests_unitaires PRIVATE jeu_coeur)
+
+enable_testing()
+add_test(NAME tests_unitaires COMMAND tests_unitaires)

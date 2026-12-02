@@ -23,4 +23,4 @@ public:
     void definirDelaiIteration(std::chrono::milliseconds delai);
 };
 
-#endifs
+#endif

@@ -1,3 +1,4 @@
+%%{init: {'themeVariables': {'noteBkgColor': '#FFFFFF', 'noteBorderColor': '#333333', 'noteTextColor': '#000000'}}}%%
 classDiagram
 
     class Jeu {
@@ -143,3 +144,29 @@ classDiagram
 
     TestUnitaire ..> Jeu
     TestUnitaire ..> Grille
+
+    %% Couche composants : rouge
+    style Jeu fill:#F8D0D0,stroke:#C0392B,color:#000
+    style Grille fill:#F8D0D0,stroke:#C0392B,color:#000
+    style ModeVoisinage fill:#F8D0D0,stroke:#C0392B,color:#000
+    style Cellule fill:#F8D0D0,stroke:#C0392B,color:#000
+    style EtatCellule fill:#F8D0D0,stroke:#C0392B,color:#000
+    style Vivante fill:#F8D0D0,stroke:#C0392B,color:#000
+    style Morte fill:#F8D0D0,stroke:#C0392B,color:#000
+    style RegleEvolution fill:#F8D0D0,stroke:#C0392B,color:#000
+    style RegleConway fill:#F8D0D0,stroke:#C0392B,color:#000
+
+    %% Couche services : vert
+    style LecteurGrille fill:#D4EFD4,stroke:#27AE60,color:#000
+    style EcrivainGrille fill:#D4EFD4,stroke:#27AE60,color:#000
+
+    %% Couche IHM : bleu
+    style Affichage fill:#D6E6F8,stroke:#2E86C1,color:#000
+    style ModeConsole fill:#D6E6F8,stroke:#2E86C1,color:#000
+    style InterfaceSFML fill:#D6E6F8,stroke:#2E86C1,color:#000
+
+    %% Tests : gris
+    style TestUnitaire fill:#E5E5E5,stroke:#7F7F7F,color:#000
+
+    %% Legende
+    note "LEGENDE DES COULEURS<br>Rouge : couche Composants (logique du jeu)<br>Vert : couche Services (fichiers)<br>Bleu : couche IHM (affichage)<br>Gris : Tests"

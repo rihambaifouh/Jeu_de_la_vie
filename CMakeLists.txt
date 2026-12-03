@@ -4,7 +4,16 @@ project(JeuDeLaVie LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(SFML 3 COMPONENTS Graphics Window System REQUIRED)
+# SFML 3 si elle est installee, sinon SFML 2
+find_package(SFML 3 COMPONENTS Graphics Window System QUIET)
+if(SFML_FOUND)
+    set(SFML_LIBS SFML::Graphics SFML::Window SFML::System)
+    message(STATUS "SFML 3 trouvee")
+else()
+    find_package(SFML 2.5 COMPONENTS graphics window system REQUIRED)
+    set(SFML_LIBS sfml-graphics sfml-window sfml-system)
+    message(STATUS "SFML 2 trouvee")
+endif()
 
 # Logique du jeu + services (sans affichage)
 add_library(jeu_coeur
@@ -25,7 +34,7 @@ add_executable(jeu_de_la_vie
     src/ihm/ModeConsole.cpp
     src/ihm/InterfaceSFML.cpp
 )
-target_link_libraries(jeu_de_la_vie PRIVATE jeu_coeur SFML::Graphics SFML::Window SFML::System)
+target_link_libraries(jeu_de_la_vie PRIVATE jeu_coeur ${SFML_LIBS})
 
 # Tests unitaires
 add_executable(tests_unitaires tests/TestUnitaire.cpp)

@@ -1,25 +1,39 @@
 #include "ihm/InterfaceSFML.h"
 
+#include <SFML/Config.hpp>
+
+// Ce fichier fonctionne avec SFML 2 et SFML 3.
+// SFML_VERSION_MAJOR vaut 2 ou 3 selon la version installee.
+#if SFML_VERSION_MAJOR >= 3
 #include <optional>
+#endif
 
 InterfaceSFML::InterfaceSFML(std::size_t nbIterations)
     : tailleCellule(20.f),
       delaiIteration(200),
-      nbIterations(nbIterations) {
+      nbIterations(nbIterations)
+{
 }
 
-void InterfaceSFML::executer(Jeu& jeu) {
-    const Grille& grille = jeu.getGrille();
+void InterfaceSFML::executer(Jeu &jeu)
+{
+    const Grille &grille = jeu.getGrille();
     unsigned int largeur = static_cast<unsigned int>(grille.getNombreColonnes() * tailleCellule);
     unsigned int hauteur = static_cast<unsigned int>(grille.getNombreLignes() * tailleCellule);
 
+#if SFML_VERSION_MAJOR >= 3
     fenetre.create(sf::VideoMode({largeur, hauteur}), "Jeu de la vie");
+#else
+    fenetre.create(sf::VideoMode(largeur, hauteur), "Jeu de la vie");
+#endif
 
     sf::Clock horloge;
-    while (fenetre.isOpen()) {
+    while (fenetre.isOpen())
+    {
         gererEvenements();
 
-        if (horloge.getElapsedTime().asMilliseconds() >= delaiIteration.count()) {
+        if (horloge.getElapsedTime().asMilliseconds() >= delaiIteration.count())
+        {
             mettreAJour(jeu);
             horloge.restart();
         }
@@ -28,16 +42,20 @@ void InterfaceSFML::executer(Jeu& jeu) {
     }
 }
 
-void InterfaceSFML::dessiner(const Grille& grille) {
+void InterfaceSFML::dessiner(const Grille &grille)
+{
     fenetre.clear(sf::Color::Black);
 
-    sf::RectangleShape carre({tailleCellule - 1.f, tailleCellule - 1.f});
+    sf::RectangleShape carre(sf::Vector2f(tailleCellule - 1.f, tailleCellule - 1.f));
     carre.setFillColor(sf::Color::White);
 
-    for (std::size_t i = 0; i < grille.getNombreLignes(); ++i) {
-        for (std::size_t j = 0; j < grille.getNombreColonnes(); ++j) {
-            if (grille.obtenirCellule(i, j).estVivante()) {
-                carre.setPosition({j * tailleCellule, i * tailleCellule});
+    for (std::size_t i = 0; i < grille.getNombreLignes(); ++i)
+    {
+        for (std::size_t j = 0; j < grille.getNombreColonnes(); ++j)
+        {
+            if (grille.obtenirCellule(i, j).estVivante())
+            {
+                carre.setPosition(sf::Vector2f(j * tailleCellule, i * tailleCellule));
                 fenetre.draw(carre);
             }
         }
@@ -46,28 +64,64 @@ void InterfaceSFML::dessiner(const Grille& grille) {
     fenetre.display();
 }
 
-void InterfaceSFML::gererEvenements() {
-    while (const std::optional<sf::Event> evenement = fenetre.pollEvent()) {
-        if (evenement->is<sf::Event::Closed>()) {
+void InterfaceSFML::gererEvenements()
+{
+#if SFML_VERSION_MAJOR >= 3
+    // SFML 3 : pollEvent renvoie un std::optional
+    while (const std::optional<sf::Event> evenement = fenetre.pollEvent())
+    {
+        if (evenement->is<sf::Event::Closed>())
+        {
             fenetre.close();
-        } else if (const auto* touche = evenement->getIf<sf::Event::KeyPressed>()) {
-            if (touche->code == sf::Keyboard::Key::Up) {
+        }
+        else if (const auto *touche = evenement->getIf<sf::Event::KeyPressed>())
+        {
+            if (touche->code == sf::Keyboard::Key::Up)
+            {
                 definirDelaiIteration(delaiIteration - std::chrono::milliseconds(50));
-            } else if (touche->code == sf::Keyboard::Key::Down) {
+            }
+            else if (touche->code == sf::Keyboard::Key::Down)
+            {
                 definirDelaiIteration(delaiIteration + std::chrono::milliseconds(50));
             }
         }
     }
+#else
+    // SFML 2 : pollEvent remplit un sf::Event
+    sf::Event evenement;
+    while (fenetre.pollEvent(evenement))
+    {
+        if (evenement.type == sf::Event::Closed)
+        {
+            fenetre.close();
+        }
+        else if (evenement.type == sf::Event::KeyPressed)
+        {
+            if (evenement.key.code == sf::Keyboard::Up)
+            {
+                definirDelaiIteration(delaiIteration - std::chrono::milliseconds(50));
+            }
+            else if (evenement.key.code == sf::Keyboard::Down)
+            {
+                definirDelaiIteration(delaiIteration + std::chrono::milliseconds(50));
+            }
+        }
+    }
+#endif
 }
 
-void InterfaceSFML::mettreAJour(Jeu& jeu) {
-    if (!jeu.estStable() && jeu.getGeneration() < nbIterations) {
+void InterfaceSFML::mettreAJour(Jeu &jeu)
+{
+    if (!jeu.estStable() && jeu.getGeneration() < nbIterations)
+    {
         jeu.evoluer();
     }
 }
 
-void InterfaceSFML::definirDelaiIteration(std::chrono::milliseconds delai) {
-    if (delai < std::chrono::milliseconds(10)) {
+void InterfaceSFML::definirDelaiIteration(std::chrono::milliseconds delai)
+{
+    if (delai < std::chrono::milliseconds(10))
+    {
         delai = std::chrono::milliseconds(10);
     }
     delaiIteration = delai;

@@ -1,37 +1,53 @@
 flowchart TD
-
-    A((Début)) --> B["Lire les arguments"]
-    B --> B1{"Arguments valides ?"}
-    B1 -- non --> E["Afficher un message d'erreur"]
+    A((Début)) --> B["Lancer le programme"]
+    B --> V1{" "}
+    V1 -- "[arguments invalides]" --> E["Afficher un message d'erreur"]
     E --> Z((Fin))
+    V1 -- "[arguments valides]" --> VV{" "}
 
-    B1 -- oui --> C{"Fichier valide ?"}
-    C -- non --> E
-    C -- oui --> D["LecteurGrille : charger la grille classique ou torique"]
-    D --> F["Créer RegleConway et Jeu"]
-    F --> G{"Mode d'exécution ?"}
+    VV --> CL["Classique"]
+    CL --> CL2["Les cases hors de la grille<br/>sont ignorées"]
+    VV --> TO["Torique"]
+    TO --> TO2["Les bords opposés<br/>sont voisins"]
 
-    %% MODE CONSOLE
+    CL2 --> L["LecteurGrille : lire le fichier<br/>et créer la Grille"]
+    TO2 --> L
 
-    G -- console --> C1["Créer le dossier nom_du_fichier_out"]
-    C1 --> C2["Enregistrer iteration_0"]
-    C2 --> C3{"Limite atteinte ou grille stable ?"}
+    L --> V5{" "}
+    V5 -- "[fichier invalide]" --> E
+    V5 -- "[fichier valide]" --> J["Créer RegleConway et Jeu"]
+    J --> M{" "}
 
-    C3 -- oui --> Z
-    C3 -- non --> C4["Jeu : evoluer()"]
-    C4 --> C5["Enregistrer iteration_t"]
-    C5 --> C3
+    M --> MC["Console"]
+    M --> MG["Graphique"]
 
-    %% MODE GRAPHIQUE
+    subgraph CONSOLE["ModeConsole"]
+        C1["Créer le dossier nom_du_fichier_out"]
+        C2["Enregistrer iteration_0.txt"]
+        C3{" "}
+        C4["Jeu : evoluer()"]
+        C5["Enregistrer iteration_t.txt"]
+        C6["Afficher le nombre<br/>d'itérations enregistrées"]
+        C1 --> C2 --> C3
+        C3 -- "[limite non atteinte et non stable]" --> C4 --> C5 --> C3
+        C3 -- "[limite atteinte ou stable]" --> C6
+    end
 
-    G -- graphique --> G1["Ouvrir la fenêtre SFML"]
-    G1 --> G3["Gérer les événements : fermeture, vitesse"]
-    G3 --> G7{"Fenêtre toujours ouverte ?"}
+    subgraph GRAPHIQUE["InterfaceSFML"]
+        G1["Ouvrir la fenêtre SFML"]
+        G2{" "}
+        G3["Gérer les événements :<br/>fermeture, flèches haut et bas"]
+        G4{" "}
+        G6["Jeu : evoluer()"]
+        G7["Dessiner la grille"]
+        G1 --> G2
+        G2 -- "[fenêtre ouverte]" --> G3 --> G4
+        G4 -- "[délai écoulé, non stable,<br/>limite non atteinte]" --> G6 --> G7
+        G4 -- "[sinon]" --> G7
+        G7 --> G2
+    end
 
-    G7 -- non --> Z
-    G7 -- oui --> G4{"Délai écoulé, non stable et limite non atteinte ?"}
-
-    G4 -- oui --> G5["Jeu : evoluer()"]
-    G4 -- non --> G6["Dessiner la grille"]
-    G5 --> G6
-    G6 --> G3
+    MC --> C1
+    MG --> G1
+    C6 --> Z
+    G2 -- "[fenêtre fermée]" --> Z

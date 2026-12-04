@@ -3,6 +3,7 @@
 
 #include <fstream>
 #include <stdexcept>
+#include <string>
 
 Grille LecteurGrille::charger(const std::string &chemin, ModeVoisinage mode) const
 {
@@ -39,6 +40,13 @@ Grille LecteurGrille::charger(const std::string &chemin, ModeVoisinage mode) con
                 grille.obtenirCellule(i, j).definirEtat(std::make_unique<Vivante>());
             }
         }
+    }
+
+    // Il ne doit rien rester apres la matrice
+    std::string reste;
+    if (fichier >> reste)
+    {
+        throw std::runtime_error("la matrice contient plus de valeurs que la taille indiquee");
     }
 
     return grille;

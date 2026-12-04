@@ -41,10 +41,19 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
+    // Le nombre d'iterations doit contenir uniquement des chiffres et etre > 0
+    std::string texteIterations = argv[4];
     std::size_t nbIterations = 0;
-    try {
-        nbIterations = std::stoul(argv[4]);
-    } catch (const std::exception&) {
+    bool nombreValide = !texteIterations.empty()
+        && texteIterations.find_first_not_of("0123456789") == std::string::npos;
+    if (nombreValide) {
+        try {
+            nbIterations = std::stoul(texteIterations);
+        } catch (const std::exception&) {
+            nombreValide = false;
+        }
+    }
+    if (!nombreValide || nbIterations == 0) {
         std::cerr << "Erreur : le nombre d'iterations doit etre un entier positif.\n";
         return 1;
     }

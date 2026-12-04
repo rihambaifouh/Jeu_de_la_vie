@@ -12,6 +12,8 @@ ModeConsole::ModeConsole(std::size_t nbIterations, const std::string& dossierSor
 void ModeConsole::executer(Jeu& jeu) {
     EcrivainGrille ecrivain;
 
+    // On vide le dossier pour ne pas garder les fichiers d'une ancienne execution
+    std::filesystem::remove_all(dossierSortie);
     std::filesystem::create_directories(dossierSortie);
     ecrivain.enregistrer(jeu.getGrille(), dossierSortie + "/iteration_0.txt");
 

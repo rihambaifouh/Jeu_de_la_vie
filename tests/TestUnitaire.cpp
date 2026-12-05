@@ -5,31 +5,38 @@
 
 #include "composants/Jeu.h"
 #include "composants/Grille.h"
+#include "composants/Motif.h"
 #include "composants/etats/Vivante.h"
 #include "composants/regles/RegleConway.h"
 
-class TestUnitaire {
+class TestUnitaire
+{
 public:
-    bool verifierGrille(const Grille& initiale, const Grille& attendue,
-                        std::size_t nbIterations) const {
+    bool verifierGrille(const Grille &initiale, const Grille &attendue,
+                        std::size_t nbIterations) const
+    {
         Jeu jeu(initiale, std::make_unique<RegleConway>());
-        for (std::size_t i = 0; i < nbIterations; ++i) {
+        for (std::size_t i = 0; i < nbIterations; ++i)
+        {
             jeu.evoluer();
         }
         return jeu.getGrille().estEgale(attendue);
     }
 };
 
-void rendreVivante(Grille& grille, std::size_t ligne, std::size_t colonne) {
+void rendreVivante(Grille &grille, std::size_t ligne, std::size_t colonne)
+{
     grille.obtenirCellule(ligne, colonne).definirEtat(std::make_unique<Vivante>());
 }
 
-bool afficherResultat(const std::string& nom, bool reussi) {
+bool afficherResultat(const std::string &nom, bool reussi)
+{
     std::cout << (reussi ? "[OK]    " : "[ECHEC] ") << nom << "\n";
     return reussi;
 }
 
-int main() {
+int main()
+{
     TestUnitaire test;
     bool toutReussi = true;
 
@@ -93,6 +100,37 @@ int main() {
 
         toutReussi &= afficherResultat("Planeur torique revenu apres 20 iterations",
                                        test.verifierGrille(depart, depart, 20));
+    }
+
+    // Test 5 (bonus) : un planeur pose avec Motif bouge comme le planeur de l'enonce
+    {
+        Grille depart(5, 10, ModeVoisinage::CLASSIQUE);
+        Motif::planeur().placer(depart, 0, 1);
+
+        Grille attendue(5, 10, ModeVoisinage::CLASSIQUE);
+        rendreVivante(attendue, 1, 3);
+        rendreVivante(attendue, 2, 4);
+        rendreVivante(attendue, 3, 2);
+        rendreVivante(attendue, 3, 3);
+        rendreVivante(attendue, 3, 4);
+
+        toutReussi &= afficherResultat("Motif planeur pose puis 4 iterations",
+                                       test.verifierGrille(depart, attendue, 4));
+    }
+
+    // Test 6 (bonus) : en mode torique, un bloc pose dans le coin revient de l'autre cote
+    {
+        Grille grille(4, 4, ModeVoisinage::TORIQUE);
+        Motif::bloc().placer(grille, 3, 3);
+
+        Grille attendue(4, 4, ModeVoisinage::TORIQUE);
+        rendreVivante(attendue, 3, 3);
+        rendreVivante(attendue, 3, 0);
+        rendreVivante(attendue, 0, 3);
+        rendreVivante(attendue, 0, 0);
+
+        toutReussi &= afficherResultat("Motif bloc pose sur le bord d'une grille torique",
+                                       test.verifierGrille(grille, attendue, 0));
     }
 
     std::cout << (toutReussi ? "Tous les tests sont reussis.\n" : "Certains tests ont echoue.\n");

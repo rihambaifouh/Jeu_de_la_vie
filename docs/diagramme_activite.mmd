@@ -37,11 +37,15 @@ flowchart TD
         G1["Ouvrir la fenêtre SFML"]
         G2{" "}
         G3["Gérer les événements :<br/>fermeture, flèches haut et bas"]
+        GM{" "}
+        GP["Jeu : ajouterMotif()<br/>motif posé sous la souris"]
         G4{" "}
         G6["Jeu : evoluer()"]
         G7["Dessiner la grille"]
         G1 --> G2
-        G2 -- "[fenêtre ouverte]" --> G3 --> G4
+        G2 -- "[fenêtre ouverte]" --> G3 --> GM
+        GM -- "[touche G, B, C ou V]" --> GP --> G4
+        GM -- "[sinon]" --> G4
         G4 -- "[délai écoulé, non stable,<br/>limite non atteinte]" --> G6 --> G7
         G4 -- "[sinon]" --> G7
         G7 --> G2

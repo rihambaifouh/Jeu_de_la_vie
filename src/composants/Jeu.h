@@ -5,6 +5,7 @@
 #include <cstddef>
 #include "composants/Grille.h"
 #include "composants/regles/RegleEvolution.h"
+#include "composants/Motif.h"
 
 class Jeu
 {
@@ -19,6 +20,7 @@ public:
 
     void initialiser();
     void evoluer();
+    void ajouterMotif(const Motif &motif, std::size_t ligne, std::size_t colonne);
 
     bool estStable() const;
     std::size_t getGeneration() const;

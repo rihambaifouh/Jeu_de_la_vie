@@ -9,6 +9,7 @@ classDiagram
         +Jeu(grille : Grille, regle : unique_ptr~RegleEvolution~)
         +initialiser() void
         +evoluer() void
+        +ajouterMotif(motif : const Motif&, ligne : size_t, colonne : size_t) void
         +estStable() bool const
         +getGeneration() size_t const
         +getGrille() Grille&
@@ -29,6 +30,18 @@ classDiagram
         +getModeVoisinage() ModeVoisinage const
         +estEgale(autre : const Grille&) bool const
         +definirModeVoisinage(mode : ModeVoisinage) void
+    }
+
+    class Motif {
+        -nom : string
+        -cellulesVivantes : vector~pair~int,int~~
+        +Motif(nom : string, cellulesVivantes : vector~pair~int,int~~)
+        +placer(grille : Grille&, ligne : size_t, colonne : size_t) void const
+        +getNom() const string& const
+        +planeur()$ Motif
+        +bloc()$ Motif
+        +clignotant()$ Motif
+        +vaisseau()$ Motif
     }
 
     class ModeVoisinage {
@@ -106,7 +119,8 @@ classDiagram
         +InterfaceSFML(nbIterations : size_t)
         +executer(jeu : Jeu&) void override
         +dessiner(grille : const Grille&) void
-        +gererEvenements() void
+        +gererEvenements(jeu : Jeu&) void
+        +poserMotif(jeu : Jeu&, motif : const Motif&) void
         +mettreAJour(jeu : Jeu&) void
         +definirDelaiIteration(delai : milliseconds) void
     }
@@ -120,6 +134,8 @@ classDiagram
 
     Grille "1" *-- "1..*" Cellule
     Grille --> ModeVoisinage
+    Jeu ..> Motif
+    Motif ..> Grille
 
     Cellule "1" *-- "1" EtatCellule
 
@@ -141,6 +157,7 @@ classDiagram
     Affichage ..> Jeu
     ModeConsole ..> EcrivainGrille
     InterfaceSFML ..> Grille
+    InterfaceSFML ..> Motif
 
     TestUnitaire ..> Jeu
     TestUnitaire ..> Grille
@@ -148,6 +165,7 @@ classDiagram
     %% Couche composants : rouge
     style Jeu fill:#F8D0D0,stroke:#C0392B,color:#000
     style Grille fill:#F8D0D0,stroke:#C0392B,color:#000
+    style Motif fill:#F8D0D0,stroke:#C0392B,color:#000
     style ModeVoisinage fill:#F8D0D0,stroke:#C0392B,color:#000
     style Cellule fill:#F8D0D0,stroke:#C0392B,color:#000
     style EtatCellule fill:#F8D0D0,stroke:#C0392B,color:#000

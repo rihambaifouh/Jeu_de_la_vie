@@ -37,6 +37,12 @@ void Jeu::evoluer()
     ++generation;
 }
 
+void Jeu::ajouterMotif(const Motif &motif, std::size_t ligne, std::size_t colonne)
+{
+    motif.placer(grille, ligne, colonne);
+    stable = false; // la grille a change : la simulation peut reprendre
+}
+
 bool Jeu::estStable() const
 {
     return stable;

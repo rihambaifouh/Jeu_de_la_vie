@@ -23,6 +23,8 @@ add_library(jeu_coeur
     src/composants/Cellule.cpp
     src/composants/Grille.cpp
     src/composants/Jeu.cpp
+    src/composants/Motif.cpp
+    src/composants/Motif.cpp
     src/services/LecteurGrille.cpp
     src/services/EcrivainGrille.cpp
 )

@@ -1,3 +1,5 @@
+cd ~/Jeu_de_la_vie1
+cat > README.md << 'FIN'
 # Jeu de la Vie – Conway
 
 Projet réalisé en binôme dans le cadre du bloc de **programmation orientée objet (POO)**.  
@@ -28,7 +30,7 @@ La simulation s'arrête lorsque le nombre maximal d'itérations est atteint ou l
 ## Fonctionnalités
 
 ### Mode console
-- Affichage et évolution de la grille dans le terminal.
+- Évolution de la grille sans fenêtre : chaque génération est écrite dans un fichier texte.
 - Enregistrement de l'état initial et des générations successives dans un dossier de sortie.
 - Arrêt lorsque la grille devient stable ou lorsque le nombre d'itérations demandé est atteint.
 
@@ -167,6 +169,12 @@ Après la compilation :
 ctest --test-dir build --output-on-failure
 ```
 
+Ou directement :
+
+```bash
+./build/tests_unitaires
+```
+
 ## Diagrammes
 
 Les diagrammes du projet sont disponibles dans le dossier [`docs/`](docs/) :
@@ -178,4 +186,5 @@ Les diagrammes du projet sont disponibles dans le dossier [`docs/`](docs/) :
 ## Auteurs
 Groupe 07
 - Sarah
-- Riham 
+- Riham
+FIN

@@ -116,6 +116,10 @@ classDiagram
         -tailleCellule : float
         -delaiIteration : milliseconds
         -nbIterations : size_t
+        -enPause : bool
+        -police : Font
+        -policeChargee : bool
+        -glissementVitesse : bool
         +InterfaceSFML(nbIterations : size_t)
         +executer(jeu : Jeu&) void override
         +dessiner(grille : const Grille&) void
@@ -123,6 +127,12 @@ classDiagram
         +poserMotif(jeu : Jeu&, motif : const Motif&) void
         +mettreAJour(jeu : Jeu&) void
         +definirDelaiIteration(delai : milliseconds) void
+        -dessinerFondBois() void
+        -dessinerGrille(grille : const Grille&) void
+        -dessinerPanneauCommandes() void
+        -dessinerTexte(texte : const string&, taille : unsigned, x : float, y : float, couleur : Color) void
+        -gererClicSouris(jeu : Jeu&, x : int, y : int) void
+        -ajouterMotifAuCentre(jeu : Jeu&, type : int) void
     }
 
     class TestUnitaire {
